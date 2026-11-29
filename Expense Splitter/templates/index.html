@@ -170,6 +170,21 @@
     let members = ["Alex", "Sam", "Jordan"];
     let selectedSplit = [...members];
 
+    // Escape user-provided text before inserting it into HTML / attributes.
+    function esc(value) {
+      return String(value)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    // A JS string literal that is safe to put inside an inline handler attribute.
+    function jsArg(value) {
+      return esc(JSON.stringify(String(value)));
+    }
+
     function renderMembers() {
       const row = document.getElementById("members-row");
       const input = document.getElementById("member-input");
@@ -178,7 +193,7 @@
       members.forEach((m, i) => {
         const tag = document.createElement("div");
         tag.className = "member-tag";
-        tag.innerHTML = `<span class="member-dot" style="background:${COLORS[i % COLORS.length]}"></span>${m}<button class="remove" onclick="removeMember('${m}')">×</button>`;
+        tag.innerHTML = `<span class="member-dot" style="background:${COLORS[i % COLORS.length]}"></span>${esc(m)}<button class="remove" onclick="removeMember(${jsArg(m)})">×</button>`;
         row.appendChild(tag);
       });
       row.appendChild(input);
@@ -207,13 +222,13 @@
     function renderPayerSelect() {
       const sel = document.getElementById("payer");
       const current = sel.value;
-      sel.innerHTML = members.map(m => `<option ${m===current?'selected':''}>${m}</option>`).join("");
+      sel.innerHTML = members.map(m => `<option value="${esc(m)}" ${m===current?'selected':''}>${esc(m)}</option>`).join("");
     }
 
     function renderSplitChips() {
       const row = document.getElementById("split-row");
       row.innerHTML = members.map(m =>
-        `<div class="split-chip ${selectedSplit.includes(m)?'active':''}" onclick="toggleSplit('${m}')">${m}</div>`
+        `<div class="split-chip ${selectedSplit.includes(m)?'active':''}" onclick="toggleSplit(${jsArg(m)})">${esc(m)}</div>`
       ).join("");
     }
 
@@ -286,11 +301,11 @@
       el.innerHTML = data.map((e, i) => `
         <div class="expense-item">
           <div class="expense-item-left">
-            <div class="expense-desc">${e.desc || "Expense"} <span style="font-size:0.75rem;color:#555">${e.category || ""}</span></div>
-            <div class="expense-meta">Paid by ${e.payer} · Split with ${e.participants.join(", ")}</div>
+            <div class="expense-desc">${esc(e.desc || "Expense")} <span style="font-size:0.75rem;color:#555">${esc(e.category || "")}</span></div>
+            <div class="expense-meta">Paid by ${esc(e.payer)} · Split with ${esc(e.participants.join(", "))}</div>
           </div>
           <div class="expense-item-right">
-            <div class="expense-amount">₹${e.amount}</div>
+            <div class="expense-amount">₹${esc(e.amount)}</div>
             <button class="btn-delete" onclick="deleteExpense(${i})">🗑</button>
           </div>
         </div>`).join("");
@@ -307,7 +322,7 @@
       }
       el.innerHTML = entries.map(([person, bal]) => `
         <div class="balance-item">
-          <div class="balance-name">${person}</div>
+          <div class="balance-name">${esc(person)}</div>
           <span class="balance-badge ${bal < 0 ? 'badge-owe' : 'badge-owed'}">
             ${bal < 0 ? "owes" : "gets back"} ₹${Math.abs(bal).toFixed(2)}
           </span>
@@ -323,7 +338,7 @@
         return;
       }
       el.innerHTML = data.map(s =>
-        `<div class="settlement-item">💳 <strong>${s.from}</strong> pays <strong>${s.to}</strong> · ₹${s.amount}</div>`
+        `<div class="settlement-item">💳 <strong>${esc(s.from)}</strong> pays <strong>${esc(s.to)}</strong> · ₹${s.amount}</div>`
       ).join("");
     }
 
