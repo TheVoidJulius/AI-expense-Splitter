@@ -25,19 +25,20 @@ Built with Python, Flask, and vanilla HTML/CSS/JS.
 | Frontend | HTML, CSS, JavaScript |
 | Templating | Jinja2 |
 | Data Storage | In-memory (JSON) |
-| Testing | Python unittest |
 
 ## Project Structure
 
+```
 AI-expense-Splitter/
 └── Expense Splitter/
-├── app.py              # Flask routes (add, delete, balances, settlements)
-├── splitter.py         # Core logic — balance calculation + settlement algorithm
-├── summarizer.py       # Plain-English summaries of balances
-├── Expenses.json       # JSON schema for expenses and members
-├── templates/
-│   └── index.html      # Frontend UI
-└── README.md
+    ├── app.py              # Flask routes (add, delete, balances, settlements)
+    ├── splitter.py         # Core logic — balance calculation + settlement algorithm
+    ├── summarizer.py       # Plain-English summaries of balances
+    ├── Expenses.json       # Sample data for expenses and members
+    ├── templates/
+    │   └── index.html      # Frontend UI
+    └── Readme.md
+```
 
 ---
 ## Getting Started
@@ -61,6 +62,7 @@ python app.py
 ```
 
 ### 4. Open in browser
+
 http://127.0.0.1:5000
 
 ---
@@ -110,13 +112,16 @@ Three friends share expenses:
 - Alice pays ₹900 for dinner (split 3 ways)
 - Bob pays ₹300 for transport (split 3 ways)
 
+Each person's share is ₹300 + ₹100 = ₹400.
+
 **Balances:**
-- Alice: +₹600
-- Bob: +₹200
-- Carol: -₹400
+- Alice: paid ₹900, owes ₹400 → +₹500
+- Bob: paid ₹300, owes ₹400 → -₹100
+- Carol: paid ₹0, owes ₹400 → -₹400
 
 **Settlement:**
 - Carol pays Alice ₹400 ✓
+- Bob pays Alice ₹100 ✓
 
 ---
 
