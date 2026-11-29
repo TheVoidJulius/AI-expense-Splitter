@@ -170,8 +170,41 @@ def compute_settlements():
     Uses a greedy algorithm: largest debtor pays largest creditor first.
     Returns list of dicts: [{ "from": str, "to": str, "amount": float }]
     """
-    balances = compute_balances()
+    return calculate_settlements(compute_balances())
 
+
+# ─── Pure helpers used by the Flask app (app.py) ──────────────────
+#
+# The Flask app keeps expenses in memory in this shape:
+#   { "payer": str, "amount": number, "participants": list[str], ... }
+
+def calculate_balances(expenses):
+    """
+    Calculate net balance per person from a list of in-memory expenses.
+    Positive = they are owed money. Negative = they owe money.
+    Returns dict: { name: balance }
+    """
+    balances = {}
+    for expense in expenses:
+        participants = expense.get("participants") or []
+        if not participants:
+            continue
+        amount = float(expense["amount"])
+        share = amount / len(participants)
+        for person in participants:
+            balances[person] = balances.get(person, 0.0) - share
+        payer = expense["payer"]
+        balances[payer] = balances.get(payer, 0.0) + amount
+
+    return {k: round(v, 2) for k, v in balances.items()}
+
+
+def calculate_settlements(balances):
+    """
+    Calculate the minimum transactions needed to settle the given balances.
+    Uses a greedy algorithm: largest debtor pays largest creditor first.
+    Returns list of dicts: [{ "from": str, "to": str, "amount": float }]
+    """
     # Separate into debtors (owe money) and creditors (are owed money)
     debtors  = sorted(
         [{"name": k, "amount": -v} for k, v in balances.items() if v < -0.01],
