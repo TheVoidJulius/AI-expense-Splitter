@@ -1,3 +1,4 @@
+import math
 from flask import Flask, request, jsonify, render_template
 from splitter import calculate_balances, calculate_settlements
 
@@ -21,6 +22,12 @@ def add_expense():
     participants = data.get("participants")
     if not payer or not amount or not participants:
         return jsonify({"error": "Missing fields"}), 400
+    try:
+        amount = float(amount)
+    except (TypeError, ValueError):
+        return jsonify({"error": "Amount must be a number."}), 400
+    if not math.isfinite(amount) or amount <= 0:
+        return jsonify({"error": "Amount must be a positive number."}), 400
     expense = {
         "payer": payer,
         "amount": amount,
