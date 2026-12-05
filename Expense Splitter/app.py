@@ -16,7 +16,9 @@ def get_expenses():
 
 @app.route("/add-expense", methods=["POST"])
 def add_expense():
-    data = request.get_json()
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        return jsonify({"error": "Request body must be a JSON object."}), 400
     payer = data.get("payer")
     amount = data.get("amount")
     participants = data.get("participants")
